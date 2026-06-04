@@ -18,7 +18,7 @@ function HomePage() {
         </p>
         <div className="hero-actions">
           <Link className="secondary-action hero-btn" to="/admin/login">
-            Super Admin
+            Admin
           </Link>
         </div>
       </div>

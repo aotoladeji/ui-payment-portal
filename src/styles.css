@@ -216,6 +216,7 @@ main {
 .single-panel {
   width: min(560px, 100%);
   margin: 0 auto;
+  margin-top: 200px;
 }
 
 .panel h2,

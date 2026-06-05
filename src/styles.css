@@ -293,6 +293,20 @@ label {
   margin: 8px 0 14px;
 }
 
+.notice-box {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ui-accent);
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--ui-accent-soft);
+  margin-bottom: 10px;
+}
+
+.notice-box strong {
+  color: var(--ui-blue);
+}
+
 .success-panel {
   display: grid;
   align-content: start;

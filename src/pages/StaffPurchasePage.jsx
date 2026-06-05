@@ -9,11 +9,18 @@ const PRICES = {
   "ID Card Renewal": 4500,
 };
 
+const RENEWAL_DOCUMENTS = {
+  Damage: "Upload evidence of the damaged staff ID card.",
+  Loss: "Upload police report and affidavit.",
+  Promotion: "Upload promotion letter.",
+};
+
 function StaffPurchasePage() {
   const navigate = useNavigate();
   const { verifiedUser, clearVerifiedUser } = useAuth();
   const [product, setProduct] = useState("Lanyard");
   const [cardMode, setCardMode] = useState("New");
+  const [renewalReason, setRenewalReason] = useState("Damage");
   const [paid, setPaid] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentReference, setPaymentReference] = useState("");
@@ -38,6 +45,8 @@ function StaffPurchasePage() {
     setIsProcessing(true);
     try {
       const productDesc = product === "Lanyard" ? "Staff Lanyard" : `Staff ID Card (${cardMode})`;
+      const renewalSuffix =
+        product === "ID Card" && cardMode === "Renewal" ? ` - Reason: ${renewalReason}` : "";
       const paymentData = {
         amount: amount,
         email: userEmail,
@@ -47,7 +56,8 @@ function StaffPurchasePage() {
         userType: "staff",
         productType: product === "Lanyard" ? "lanyard" : "id_card",
         cardMode: product === "ID Card" ? cardMode.toLowerCase() : null,
-        description: `UI ${productDesc} - ${verifiedUser?.profile?.pfNumber}`,
+        renewalReason: product === "ID Card" && cardMode === "Renewal" ? renewalReason.toLowerCase() : null,
+        description: `UI ${productDesc}${renewalSuffix} - ${verifiedUser?.profile?.pfNumber}`,
       };
 
       const response = await initializeRemitaPayment(paymentData);
@@ -113,6 +123,28 @@ function StaffPurchasePage() {
           </label>
         )}
 
+        {product === "ID Card" && cardMode === "Renewal" && (
+          <>
+            <label>
+              Reason for renewal
+              <select value={renewalReason} onChange={(event) => setRenewalReason(event.target.value)}>
+                <option>Damage</option>
+                <option>Loss</option>
+                <option>Promotion</option>
+              </select>
+            </label>
+
+            <label>
+              Supporting document
+              <input type="file" />
+            </label>
+
+            <div className="notice-box">
+              <strong>Document required:</strong> {RENEWAL_DOCUMENTS[renewalReason]}
+            </div>
+          </>
+        )}
+
         <div className="product-row">
           <span>Amount</span>
           <strong>
@@ -138,6 +170,9 @@ function StaffPurchasePage() {
       <aside className="panel panel-soft success-panel">
         <h3>Payment Summary</h3>
         <p><strong>Product:</strong> {product === "Lanyard" ? "Staff Lanyard" : `Staff ID Card (${cardMode})`}</p>
+        {product === "ID Card" && cardMode === "Renewal" && (
+          <p><strong>Renewal reason:</strong> {renewalReason}</p>
+        )}
         <p><strong>Amount:</strong> ₦{amount.toLocaleString()}</p>
 
         {paid && paymentReference ? (
